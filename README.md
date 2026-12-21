@@ -4,12 +4,12 @@ Backend-only FastAPI, PostgreSQL/PostGIS, and Google Earth Engine metadata inges
 
 ## Requirements
 
-- Python 3.12
+- Python 3.15 (preferred) or Python 3.12
 - Windows PowerShell
 
 ## Windows quick start (PowerShell)
 
-Prerequisites: Git, Python 3.12 (available as `py -3.12`), and Docker Desktop with Docker Compose. From the repository root:
+Prerequisites: Git, Python 3.15 or 3.12 available through the Windows `py` launcher, and Docker Desktop with Docker Compose. Setup prefers Python 3.15 and falls back to Python 3.12. It uses the selected interpreter to create a new virtual environment; an existing supported virtual environment is preserved. From the repository root:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
