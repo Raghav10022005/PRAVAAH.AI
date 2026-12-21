@@ -35,7 +35,19 @@ The API is available at `http://127.0.0.1:8000`; Swagger docs at `/docs` and ReD
 
 `GET /api/v1/health` returns HTTP 200 with `{"status":"healthy","application":"PRAVAAH.AI","version":"1.0.0"}`. CORS origins are configurable through `CORS_ORIGINS` in `.env` (JSON list).
 
-Database endpoints: `GET /api/v1/health/db`, `GET /api/v1/water-bodies?offset=0&limit=50`, `GET /api/v1/water-bodies/{water_body_id}`, and `POST /api/v1/water-bodies`. New water body geometries are initially omitted; supplied real boundaries can be added in a later ingestion milestone. Analytical result tables include model-based estimate flags and provenance columns.
+Database endpoints: `GET /api/v1/health/db`, `GET /api/v1/water-bodies?offset=0&limit=50`, `GET /api/v1/water-bodies/{water_body_id}`, and `POST /api/v1/water-bodies`. Upload a verified KML/KMZ boundary using the endpoint below; the stored PostGIS geometry is consumed by existing satellite searches. Analytical result tables include model-based estimate flags and provenance columns.
+
+### Upload a KML/KMZ boundary
+
+The backend accepts an original `.kml` or `.kmz` upload for an existing water body at `POST /api/v1/water-bodies/{water_body_id}/boundary` using multipart form field `file`. It validates Polygon/MultiGeometry polygons and WGS84 coordinates, combines all accepted feature geometries into the water body's PostGIS MultiPolygon, and preserves feature names/properties plus the original upload under ignored `data/raw/boundaries/`. Uploads are limited to 25 MiB; KMZ contents are checked for unsafe paths and expansion limits. Satellite searches use the stored PostGIS geometry directly; no manual GeoJSON conversion or GEE asset upload is needed.
+
+After backing up and verifying the intended database and its current Alembic version, apply the additive `0002_boundary_upload` migration explicitly before using this endpoint. The application never runs migrations automatically. Example (replace the UUID with an existing water body ID):
+
+```powershell
+curl.exe -X POST "http://127.0.0.1:8000/api/v1/water-bodies/<water-body-id>/boundary" -F "file=@C:\path\to\boundary.kmz"
+```
+
+The API docs at `/docs` also provide an upload form. GEE authentication remains a separate developer setup step.
 
 ## Tests
 

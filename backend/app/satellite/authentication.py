@@ -24,11 +24,7 @@ def initialize_earth_engine(settings: Settings) -> EarthEngineStatus:
         return EarthEngineStatus(True, False, False, list(COLLECTIONS.values()), "EARTH_ENGINE_PROJECT is not configured")
     try:
         import ee
-        try:
-            ee.Initialize(project=settings.earth_engine_project)
-        except Exception:
-            ee.Authenticate()
-            ee.Initialize(project=settings.earth_engine_project)
+        ee.Initialize(project=settings.earth_engine_project)
         return EarthEngineStatus(True, True, True, list(COLLECTIONS.values()))
     except Exception as exc:
         return EarthEngineStatus(True, False, True, list(COLLECTIONS.values()), f"Earth Engine initialization failed: {exc}")

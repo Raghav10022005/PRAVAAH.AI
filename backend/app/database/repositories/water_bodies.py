@@ -22,3 +22,14 @@ async def create_water_body(session: AsyncSession, values: dict) -> WaterBody:
     await session.commit()
     await session.refresh(record)
     return record
+
+
+async def update_water_body_boundary(session: AsyncSession, record: WaterBody, *, geometry, file_path: str,
+                                     original_filename: str, features: list[dict]) -> WaterBody:
+    record.geometry = geometry
+    record.boundary_file_path = file_path
+    record.boundary_original_filename = original_filename
+    record.boundary_features = features
+    await session.commit()
+    await session.refresh(record)
+    return record

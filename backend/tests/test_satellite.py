@@ -24,10 +24,12 @@ def test_missing_earth_engine_project_reported():
 
 
 def test_authentication_initialization_failure_is_reported():
-    with patch.dict("sys.modules", {"ee": SimpleNamespace(Initialize=MagicMock(side_effect=RuntimeError("bad credentials")), Authenticate=MagicMock(side_effect=RuntimeError("denied")))}):
+    authenticate = MagicMock(side_effect=RuntimeError("denied"))
+    with patch.dict("sys.modules", {"ee": SimpleNamespace(Initialize=MagicMock(side_effect=RuntimeError("bad credentials")), Authenticate=authenticate)}):
         status = initialize_earth_engine(Settings(earth_engine_enabled=True, earth_engine_project="test-project"))
     assert not status.authenticated
     assert "initialization failed" in status.error
+    authenticate.assert_not_called()
 
 
 def test_geometry_validation():
@@ -50,10 +52,12 @@ def test_collection_query_construction(key, collection_id):
     image.geometry.return_value.getInfo.return_value = {"type": "Polygon"}
     coll = MagicMock()
     coll.limit.return_value = coll
+    coll.filter.return_value = coll
     coll.size.return_value.getInfo.return_value = 1
     coll.toList.return_value = MagicMock()
     coll.toList.return_value.get.return_value = image
     ee = MagicMock()
+    ee.Image.side_effect = lambda value: value
     filtered = MagicMock()
     filtered.filterDate.return_value = coll
     ee.ImageCollection.return_value.filterBounds.return_value = filtered
@@ -75,7 +79,7 @@ def test_duplicate_scenes_are_not_inserted():
 
 
 def test_satellite_routes_are_registered_and_validate():
-    paths = {route.path for route in app.routes}
+    paths = set(app.openapi()["paths"])
     assert "/api/v1/satellite/status" in paths
     assert "/api/v1/satellite/sentinel-2/{water_body_id}" in paths
     assert "/api/v1/satellite/sentinel-1/{water_body_id}" in paths

@@ -34,3 +34,13 @@ class WaterBodyPage(BaseModel):
     total: int
     offset: int
     limit: int
+
+
+class BoundaryUploadResponse(BaseModel):
+    water_body_id: uuid.UUID
+    original_filename: str
+    geometry_type: str
+    crs: str
+    feature_count: int
+    features: list[dict]
+    message: str
